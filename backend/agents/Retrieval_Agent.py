@@ -7,7 +7,7 @@ import re
 # -------------------------
 # 1. Chargement des embeddings et de l'index FAISS
 # -------------------------
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2")
 
 def load_index(diagram_type: str):
     """
@@ -21,14 +21,17 @@ def load_index(diagram_type: str):
 # -------------------------
 # 2. Définir le Retrieval Agent
 # -------------------------
-def retrieval_agent(query_structure) -> List[str]:
+def retrieval_agent(query_structure,k: int = 5, threshold: float = 0.65) -> List[str]:
     """
     Récupère les documents pertinents à partir de la sortie du Query Understanding Agent
     """
     # Charger le vector store correspondant au type de diagramme
-    match = re.match(r"(\w+)", query_structure.diagram_type.lower())
+    print(query_structure.diagram_type.lower())
+  
+    match=re.search('uml',query_structure.diagram_type.lower())
+    print(match)
     if match:
-     diagram_type_clean = match.group(1)
+     diagram_type_clean = match.group(0)
      
     vector_store = load_index(diagram_type_clean)
     retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 5})
@@ -48,9 +51,9 @@ def retrieval_agent(query_structure) -> List[str]:
 if __name__ == "__main__":
     from Query_Understanding_Agent import query_understading_agent
 
-    user_query = "diagramme de classe d'une application qui liste les examens des cours avec PlantUML"
+    user_query = "donne moi diagramme de classe d'une application de jeu de cartes  de  avec PlantUML"
     query_struct = query_understading_agent(user_query)
-
+    print(query_struct.model_dump())
     results = retrieval_agent(query_struct)
 
     print("Documents pertinents :")

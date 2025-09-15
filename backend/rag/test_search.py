@@ -4,7 +4,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_ollama import ChatOllama
 # --- Config ---
 INDEX_DIR = "storage/index_uml"
-embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2")
 
 # Charger FAISS
 vector_store = FAISS.load_local(
@@ -51,6 +51,6 @@ Réponds sous format JSON :
     return response.content
 
 # Exemple d’utilisation
-query = "donne moi diagramme UML d'une application qui liste les examens des cours"
+query = "donne moi diagram uml Architecture d'une plateforme de e-learning avec base de données et services"
 result = retrieve_and_rerank(query)
 print(result)

@@ -7,7 +7,7 @@ from typing import List, Tuple
 # 1. LLM pour le reranking
 # -------------------------
 llm = ChatOllama(
-    model="llama3.1",
+    model="deepseek-coder:6.7b",
     temperature=0
 )
 
@@ -24,7 +24,7 @@ Tu es un agent qui choisit le document le plus pertinent pour une requête utili
 Requête : "{user_query}"
 
 Voici les documents récupérés : 
-{chr(10).join([f"Doc{i+1}: {doc[:300]}..." for i, doc in enumerate(documents)])}
+{chr(10).join([f"Doc{i+1}: {doc}..." for i, doc in enumerate(documents)])}
 
 Tâche : Retourne **uniquement le numéro** du document le plus pertinent (ex: Doc1, Doc2, ...).
 """
@@ -50,11 +50,14 @@ if __name__ == "__main__":
     from Retrieval_Agent import retrieval_agent
     from Query_Understanding_Agent import query_understading_agent
 
-    user_query = "diagramme de classe d'une application qui liste les examens des cours avec PlantUML"
+    user_query = "donne moi diagramme de classe d'une application de jeu de cartes  de  avec PlantUML"
     query_struct = query_understading_agent(user_query)
 
     # Récupération des documents
     docs = retrieval_agent(query_struct)
+    print("#"*50)
+    for doc in docs:
+        print(doc)
     
     # Reranking
     best_doc = reranker_agent(user_query, docs)

@@ -1625,7 +1625,7 @@
     "description": "Diagramme UML qui configure la bibliothèque, charge les fichiers de bootstrap et déclare un élément Veepee.",
     "source": "https://plantuml.com/"
   }
-,[
+,
   {
     "prompt": "Diagramme UML représentant la séquence de consultation d'un rapport d'aspirant",
     "code": "@startuml\nactor Usuario\nparticipant Sistema\nparticipant BaseDatos\n\nUsuario -> Sistema: Solicita consultar reporte\nSistema -> BaseDatos: Verifica privilegios y obtiene datos\nBaseDatos --> Sistema: Datos del aspirante\nSistema --> Usuario: Muestra reporte\n@enduml",
@@ -1662,7 +1662,7 @@
     "description": "Diagramme UML qui montre la configuration d'une bibliothèque et l'inclusion de plusieurs éléments.",
     "source": "https://raw.githubusercontent.com/tmorin/plantuml-libs/master/distribution/bootstrap.puml"
   }
-]
+
 
 ,{
     "prompt": "Diagramme d'objets UML pour le contexte d'un atelier de réparation",

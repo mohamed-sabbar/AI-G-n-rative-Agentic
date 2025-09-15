@@ -4,17 +4,19 @@ from langchain_ollama import ChatOllama
 from Query_Understanding_Agent import query_understading_agent
 from Retrieval_Agent import retrieval_agent
 from Reranker_Agent import reranker_agent
+
 # -------------------------
 # 1. Initialiser le LLM
 # -------------------------
 llm = ChatOllama(
-    model="llama3.1",
+    model="deepseek-coder:6.7b",
     temperature=0
 )
 
 # -------------------------
 # 2. Définir le Generation Agent
 # -------------------------
+
 def generation_agent(user_query: str, best_doc: str) -> str:
     """
     Génère le code final du diagramme à partir de la requête et du document sélectionné.

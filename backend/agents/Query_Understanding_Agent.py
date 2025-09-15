@@ -15,7 +15,7 @@ class QueryStructure(BaseModel):
 # 2. LLM (Ollama local)
 # -------------------------
 llm = ChatOllama(
-    model="llama3.1",
+    model="deepseek-coder:6.7b",
     temperature=0
 )
 
@@ -27,7 +27,7 @@ Tu es un agent qui analyse des requêtes utilisateur.
 La requête sera une question demandant un diagramme (UML, C4, etc.).
 
 Tâche : identifie
-- le type de diagramme
+- le type de diagramme avec quelle type (UML,C4,etc..) avec quelle type
 - le sujet principal
 - les contraintes
 
@@ -63,4 +63,5 @@ def query_understading_agent(user_query: str) -> QueryStructure:
 if __name__ == "__main__":
     query = "diagramme de classe d'une application qui liste les examens des cours avec plantuml"
     result = query_understading_agent(query)
+    
     print(result.model_dump())
