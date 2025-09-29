@@ -4,14 +4,37 @@ from typing import List
 import os
 import re
 
+# ============================================================
+# 📘 Script : Retrieval Agent pour la recherche de diagrammes
+#
+# Objectif :
+# - Charger des index FAISS contenant des représentations vectorielles de diagrammes.
+# - Effectuer une recherche de similarité (via embeddings HuggingFace).
+# - Récupérer les documents les plus pertinents pour répondre à une requête structurée.
+#
+# Dépendances :
+# - langchain_community (FAISS)
+# - langchain_huggingface (HuggingFaceEmbeddings)
+# - sentence-transformers/all-mpnet-base-v2 (modèle d'embedding)
+#
+# Auteur : Mohamed Sabbar
+# ============================================================
+
 # -------------------------
-# 1. Chargement des embeddings et de l'index FAISS
+# 1. Chargement des embeddings
 # -------------------------
+# Modèle utilisé pour convertir les phrases/requêtes en vecteurs numériques
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2")
 
 def load_index(diagram_type: str):
     """
-    Charge l'index correspondant au type de diagramme
+    Charge l'index FAISS correspondant au type de diagramme.
+    
+    Paramètres :
+        diagram_type (str) : type de diagramme ("uml", "c4", "mindmap", ...)
+    
+    Retour :
+        FAISS : objet vector store chargé
     """
     current_dir = os.path.dirname(__file__)  # dossier du script (agent/)
     project_root = os.path.dirname(current_dir)  # remonte à la racine
@@ -23,15 +46,32 @@ def load_index(diagram_type: str):
 # -------------------------
 def retrieval_agent(query_structure,k: int = 5, threshold: float = 0.65) -> List[str]:
     """
-    Récupère les documents pertinents à partir de la sortie du Query Understanding Agent
+    Récupère les documents pertinents à partir d’une requête structurée.
+    
+    Paramètres :
+        query_structure (object) : contient au moins :
+            - diagram_type (str) : type de diagramme ("uml_class", "c4_context", ...)
+            - subject (str)       : sujet principal de la requête
+            - constraints (str)   : contraintes éventuelles
+        k (int) : nombre de résultats à récupérer (par défaut = 5)
+        threshold (float) : score minimum de similarité (non utilisé directement ici)
+    
+    Retour :
+        List[str] : liste des contenus de documents pertinents
     """
     # Charger le vector store correspondant au type de diagramme
+    
     print(query_structure.diagram_type.lower())
-  
-    match=re.search('uml',query_structure.diagram_type.lower())
-    print(match)
-    if match:
-     diagram_type_clean = match.group(0)
+    match = (
+    re.search(r'\buml(?=(_|$))', query_structure.diagram_type.lower(), re.IGNORECASE)
+    or re.search(r'\bc4(?=(_|$))', query_structure.diagram_type.lower(), re.IGNORECASE)
+    or re.search(r'\bmindmap(?=(_|$))', query_structure.diagram_type.lower(), re.IGNORECASE)
+)
+    
+
+    diagram_type_clean = match.group(0)
+    
+    
      
     vector_store = load_index(diagram_type_clean)
     retriever = vector_store.as_retriever(search_type="similarity", search_kwargs={"k": 5})
@@ -45,17 +85,3 @@ def retrieval_agent(query_structure,k: int = 5, threshold: float = 0.65) -> List
     # Retourner le contenu des documents
     return [doc.page_content for doc in docs]
 
-# -------------------------
-# 3. Exemple d'utilisation
-# -------------------------
-if __name__ == "__main__":
-    from Query_Understanding_Agent import query_understading_agent
-
-    user_query = "donne moi diagramme de classe d'une application de jeu de cartes  de  avec PlantUML"
-    query_struct = query_understading_agent(user_query)
-    print(query_struct.model_dump())
-    results = retrieval_agent(query_struct)
-
-    print("Documents pertinents :")
-    for i, doc in enumerate(results, 1):
-        print(f"Doc{i} :", doc, "\n")  # affiche seulement les 500 premiers caractères

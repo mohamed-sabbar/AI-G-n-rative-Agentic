@@ -1,11 +1,26 @@
-# reranker_agent.py
+# ============================================================
+# 📘 Script : Reranker Agent
+#
+# Objectif :
+# - Utiliser un LLM (ici DeepSeek-Coder via Ollama) pour classer/reranker
+#   une liste de documents récupérés par un Retrieval Agent.
+# - Retourner le document le plus pertinent par rapport à une requête utilisateur.
+#
+# Dépendances :
+# - langchain_ollama (ChatOllama)
+# - re (pour l’extraction du numéro de document choisi)
+#
+# Auteur : Mohamed Sabbar
+# ============================================================
 
 from langchain_ollama import ChatOllama
 from typing import List, Tuple
 
 # -------------------------
-# 1. LLM pour le reranking
+# 1. Définition du LLM pour le reranking
 # -------------------------
+# On utilise DeepSeek-Coder (6.7B paramètres) via Ollama,
+# avec température = 0 pour maximiser la cohérence et réduire l’aléatoire.
 llm = ChatOllama(
     model="deepseek-coder:6.7b",
     temperature=0
@@ -16,9 +31,18 @@ llm = ChatOllama(
 # -------------------------
 def reranker_agent(user_query: str, documents: List[str]) -> str:
     """
-    Classe/rerank les documents récupérés et retourne le meilleur.
+    Classe/rerank une liste de documents et retourne le plus pertinent.
+    
+    Paramètres :
+        user_query (str) : la requête utilisateur
+        documents (List[str]) : liste de documents textuels à comparer
+    
+    Retour :
+        str : contenu du document jugé le plus pertinent
     """
     # Construire le prompt pour le LLM
+    # 👉 On liste les documents récupérés et on demande au LLM
+    #    de renvoyer uniquement le numéro du plus pertinent.
     prompt = f"""
 Tu es un agent qui choisit le document le plus pertinent pour une requête utilisateur.
 Requête : "{user_query}"
@@ -37,28 +61,10 @@ Tâche : Retourne **uniquement le numéro** du document le plus pertinent (ex: D
     import re
     match = re.search(r'Doc(\d+)', content)
     if not match:
-        # Si LLM ne donne pas de numéro clair, retourner le premier document
+        # ⚠️ Si le LLM ne donne pas de numéro clair → fallback : premier document
         return documents[0]
     
     doc_index = int(match.group(1)) - 1
     return documents[doc_index]
 
-# -------------------------
-# 3. Exemple d'utilisation
-# -------------------------
-if __name__ == "__main__":
-    from Retrieval_Agent import retrieval_agent
-    from Query_Understanding_Agent import query_understading_agent
 
-    user_query = "donne moi diagramme de classe d'une application de jeu de cartes  de  avec PlantUML"
-    query_struct = query_understading_agent(user_query)
-
-    # Récupération des documents
-    docs = retrieval_agent(query_struct)
-    print("#"*50)
-    for doc in docs:
-        print(doc)
-    
-    # Reranking
-    best_doc = reranker_agent(user_query, docs)
-    print("Meilleur document sélectionné :\n", best_doc)

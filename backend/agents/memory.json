@@ -1,0 +1,10 @@
+[
+    {
+        "requete": "donne moi un diagramme de classe de gestion de stock",
+        "code_genere": "@startuml\ninterface Repository {\n    +save(entity: Object): void\n    +findById(id: int): Object\n}\n\nclass User {\n    +id: int\n    +name: string\n    +email: string\n    +login(): boolean\n}\n\nclass Admin {\n    +manageUsers(): void\n}\n\nclass Product {\n    +id: int\n    +name: string\n    +price: float\n}\n\nclass UserRepository implements Repository {\n    +save(entity: Object): void\n    +findById(id: int): Object\n}\n\nclass ProductRepository implements Repository {\n    +save(entity: Object): void\n    +findById(id: int): Object\n}\n\nUser <|-- Admin\nUser --> UserRepository\nProduct --> ProductRepository\n\ninterface StockManagement {\n    +addProduct(product: Product): void\n    +removeProduct(productId: int): void\n    +updateStock(productId: int, quantity: int): void\n}\n\nclass StockManager implements StockManagement {\n    +addProduct(product: Product): void\n    +removeProduct(productId: int): void\n    +updateStock(productId: int, quantity: int): void\n}\n\nRepository <|-- StockManager\n\n@enduml"
+    },
+    {
+        "requete": "donne moi une mindmap de ce dernier diagramme ",
+        "code_genere": "mindmap\n    [Système d'information]\n        [Utilisateurs]\n            [Admin]\n                [Gestion des utilisateurs]\n                    [Créer un utilisateur]\n                    [Supprimer un utilisateur]\n            [Utilisateur]\n                [Se connecter]\n                [Consulter les données]\n        [Produits]\n            [Liste des produits]\n            [Ajouter un produit]\n            [Supprimer un produit]\n        [Stock]\n            [Gestion du stock]\n                [Ajouter un produit au stock]\n                [Retirer un produit du stock]\n                [Modifier la quantité d'un produit]"
+    }
+]

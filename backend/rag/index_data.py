@@ -1,3 +1,14 @@
+
+# ============================================================
+# 📘 Script : Indexation FAISS des datasets de diagrammes
+#
+# Objectif :
+# - Charger des datasets JSON contenant des codes de diagrammes (UML, C4, Mindmap)
+# - Transformer chaque entrée en Document LangChain
+# - Construire un index FAISS pour chaque type de diagramme
+# - Sauvegarder les index localement pour utilisation dans le pipeline RAG
+# ============================================================
+
 import os
 import json
 from dotenv import load_dotenv
@@ -5,10 +16,14 @@ from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.docstore.document import Document
 
-# Charger les variables d'environnement
+# ============================================================
+# 1. Charger les variables d'environnement
+# ============================================================
 load_dotenv()
 
-# --- Configuration ---
+# ============================================================
+# 2. Configuration des chemins
+# ============================================================
 DATASET_PATHS = {
     "uml": "dataset/UML/dataset_UML.json",
     "c4": "dataset/C4/plantuml_c4_dataset.json",
@@ -16,18 +31,38 @@ DATASET_PATHS = {
 }
 INDEX_DIR = "storage"
 
-# --- Embeddings ---
+# ============================================================
+# 3. Embeddings
+# ============================================================
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-mpnet-base-v2")
 
-
+# ============================================================
+# 4. Fonctions utilitaires
+# ============================================================
 def load_dataset(file_path: str):
-    """Charge un dataset JSON et retourne une liste d'entrées."""
+    """
+    Charge un dataset JSON et retourne une liste de dictionnaires.
+    
+    Paramètres :
+    -----------
+    file_path : str
+        Chemin vers le fichier JSON du dataset.
+    
+    Retour :
+    -------
+    List[dict] : liste d’entrées du dataset
+    """
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def safe_to_str(value):
-    """Transforme n'importe quelle valeur en string propre."""
+    """
+    Transforme n'importe quelle valeur en string propre.
+    
+    - Les listes et dicts sont convertis en JSON string
+    - None devient une chaîne vide
+    """
     if value is None:
         return ""
     if isinstance(value, (list, dict)):
@@ -36,7 +71,18 @@ def safe_to_str(value):
 
 
 def build_documents(data):
-    """Transforme les données JSON en documents LangChain."""
+    """
+    Transforme les entrées JSON en objets Document de LangChain.
+    
+    Paramètres :
+    -----------
+    data : list
+        Liste de dictionnaires représentant le dataset
+    
+    Retour :
+    -------
+    List[Document] : liste de documents prêts pour FAISS
+    """
     documents = []
     for entry in data:
         # Contenu principal
@@ -57,7 +103,16 @@ def build_documents(data):
 
 
 def index_dataset(dataset_name, dataset_path):
-    """Construit un index FAISS pour un dataset donné."""
+    """
+    Construit et sauvegarde un index FAISS pour un dataset donné.
+    
+    Paramètres :
+    -----------
+    dataset_name : str
+        Nom du dataset (uml, c4, mindmap)
+    dataset_path : str
+        Chemin vers le fichier JSON du dataset
+    """
     print(f"\n📂 Indexation du dataset: {dataset_name}")
     data = load_dataset(dataset_path)
     documents = build_documents(data)
@@ -73,12 +128,3 @@ def index_dataset(dataset_name, dataset_path):
     print(f"✅ Index sauvegardé : {index_path} ({len(documents)} documents)")
 
 
-if __name__ == "__main__":
-    for name, path in DATASET_PATHS.items():
-        if os.path.exists(path):
-            try:
-                index_dataset(name, path)
-            except Exception as e:
-                print(f"❌ Erreur lors de l'indexation de {name} : {e}")
-        else:
-            print(f"⚠️ Dataset introuvable : {path}")
